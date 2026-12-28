@@ -1,13 +1,13 @@
 ---
 name: deliberate
-description: Use when the user asks for multi-agent deliberation on one question, with independent investigation, peer review, rebuttal and an evidence-based decision.
+description: Use when the user asks for multi-agent deliberation to answer a question, evaluate a proposal or decide how to implement a change.
 ---
 
 # Deliberate
 
-Moderate the discussion in the calling session. Researchers investigate and
-review; a separate subagent makes the recommendation. Do not ask participants
-to delegate again or implement a proposed change.
+Moderate in the calling session. Researchers investigate and review; a separate
+subagent makes the recommendation. Keep drafts and experiments isolated from
+the user's working files. Do not let participants delegate again.
 
 Keep each author's original reports, reviews, rebuttals and revisions from
 every round accessible for synthesis, as native outputs or verbatim files.
@@ -18,9 +18,9 @@ every round accessible for synthesis, as native outputs or verbatim files.
   Default to native subagents. Unless overridden, they inherit the caller's
   model and other runtimes use their own defaults. Do not count tools merely
   being discussed as participants.
-- Use one row per aspect. Default to three complementary approaches: derive
-  expected behavior from requirements, trace or measure actual behavior, and
-  look for counterexamples or simpler alternatives. Assign methods, not positions.
+- Use one row per aspect. Choose three complementary approaches by default,
+  such as first principles, observation and counterexamples. Assign methods,
+  not positions.
 - Start one researcher per cell unless the user specifies counts. A total
   subagent limit includes synthesis. Preserve aspect coverage by combining
   assignments or having extra researchers check different evidence.
@@ -30,28 +30,32 @@ every round accessible for synthesis, as native outputs or verbatim files.
 
 ## 1. Independent investigation
 
-As moderator, give everyone the same brief: the user's original request,
-corrections and stated constraints, plus available primary sources. Share raw
-material or accessible references (e.g. an issue, logs, a repository and
-revision), not your interpretation. Vary only the assigned aspect.
+Give everyone the user's original question, corrections and constraints,
+plus primary sources or accessible references, not your interpretation.
+
+When a solution is needed, have one researcher develop a minimal option from
+the requirements and any existing baseline. If a proposal can be separated
+from the question, keep it and its rationale out of that researcher's context
+until they record their option. A design or worked example can suffice. For a
+small code change, prefer an applicable patch in an isolated copy when permitted.
 
 Start fresh sessions in parallel or in batches up to the concurrency limit.
 Do not pass along the parent conversation, prior conclusions or peer reports.
 
 Ask every researcher to investigate the whole question:
 
-> Start from the original requirements. Find and verify evidence independently.
+> Start from the original question. Find and verify evidence independently.
 > Treat earlier agents' assumptions and conclusions as unverified. Before
-> judging a design, check the unchanged baseline: what fails if nothing
-> changes? Prefer dropping unnecessary changes over repairing them.
+> judging a change, check what fails if nothing changes. Prefer dropping
+> unnecessary changes over repairing them.
 
 Request a concise conclusion, supporting evidence, uncertainties and what
 would overturn the conclusion.
 
 ## 2. Peer review
 
-Collect all independent answers before sharing any. Give each agent one
-review task covering both dimensions:
+Collect all independent answers before sharing any. Reveal any withheld
+proposal and give each researcher one review task covering both dimensions:
 
 - **Same aspect:** agents in each row check one another's methods and evidence.
 - **Across aspects:** rotate successive rows left by 0, 1, 2, ... positions,
@@ -60,14 +64,19 @@ review task covering both dimensions:
 
 For uneven rows, cycle through shorter rows to cover every report. Skip
 self-reviews and duplicate pairs. Test decisive claims against primary
-evidence, especially whether a change is needed at all.
+evidence and compare options against the same requirements.
+
+For patch reviews, ask the author of the independent option to try a smaller
+patch that preserves required behavior, test coverage and readability. Compare
+both diffs against the same baseline. Where permitted, check that the alternative
+applies and run relevant tests. Fewer lines alone do not make it better.
 
 ## 3. Rebuttal
 
 Group related objections from both dimensions and send them to each author
 in their original session. Ask them to defend, revise or withdraw their claims
 with evidence and explain what changed. If a premise fails, have them recheck
-the affected claims against the original requirements and unchanged baseline.
+the affected claims against the original question and evidence.
 
 Run one review and rebuttal round by default. Add at most one more, only if
 a specific check could settle a consequential dispute.
@@ -76,13 +85,14 @@ Stop when arguments repeat without new evidence.
 ## 4. Independent synthesis
 
 After rebuttal, start one new subagent with no inherited conversation. Give
-it the original brief and primary sources, plus direct access to every
+it the original brief, sources and proposals, plus direct access to every
 participant's complete outputs. Have it read the originals itself. Do not
 send a moderator summary, selected excerpts or a preferred answer.
 
 Ask the synthesis agent to verify decisive claims against primary sources
-and weigh evidence, not votes. It should recommend the smallest sufficient
-change, including no change when the baseline meets the requirements.
+and weigh evidence, not votes. For changes, prefer the smallest sufficient
+solution, including no change when the baseline meets the requirements.
 
-Relay its verdict and decisive evidence to the user, noting who participated,
-material revisions, unresolved disagreements and missing checks.
+If the user requested implementation, carry out the chosen solution in the
+calling session and verify the result. Report the decision and its evidence,
+participants, material revisions, unresolved disagreements and verification gaps.
