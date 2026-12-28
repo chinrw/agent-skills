@@ -35,6 +35,7 @@ class CatalogTest(unittest.TestCase):
                 "codex-delegate",
                 "context-bundle",
                 "delegate-tasks",
+                "deliberate",
                 "fable-writing",
                 "pi-headless",
             },
