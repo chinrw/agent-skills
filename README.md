@@ -52,6 +52,16 @@ Without Nix, `./install.sh` installs the Claude and shared skills from this
 checkout. `--check` reports link state; `--unlink` removes the enumerated links.
 The Codex-native directory and runner remain separate installations.
 
+## video-learn
+
+[video-learn](shared-skills/video-learn/SKILL.md) turns tutorials and courses
+into notes and reusable skills. It checks instructions against source timestamps,
+records missing evidence, and distinguishes tested procedures from drafts.
+
+For native Windows Antigravity, copy just the linked file to
+`%USERPROFILE%\.gemini\config\skills\video-learn\SKILL.md`.
+Media access depends on the tools available in the current session.
+
 ## chinese-writing
 
 [`chinese-writing`](shared-skills/chinese-writing/SKILL.md) writes and revises

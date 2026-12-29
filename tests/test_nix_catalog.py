@@ -38,6 +38,7 @@ class CatalogTest(unittest.TestCase):
                 "deliberate",
                 "fable-writing",
                 "pi-headless",
+                "video-learn",
             },
         )
         self.assertEqual(
