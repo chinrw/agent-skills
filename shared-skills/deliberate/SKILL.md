@@ -48,6 +48,8 @@ Ask every researcher to investigate the whole question:
 > Treat earlier agents' assumptions and conclusions as unverified. Before
 > judging a change, check what fails if nothing changes. Prefer dropping
 > unnecessary changes over repairing them.
+> Identify which original requirement would fail without the change.
+> Distinguish evidence of necessity from evidence of benefit.
 
 Request a concise conclusion, supporting evidence, uncertainties and what
 would overturn the conclusion.
