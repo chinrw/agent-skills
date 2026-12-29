@@ -60,6 +60,17 @@ trust or extension failure before changing those controls. `--offline` suppresse
 startup network refreshes; it still allows model requests and is useful when the
 installed catalogs are sufficient.
 
+### Optional auto-approval
+
+Leave `--auto-approve` off unless the user opts in for the task and `pi --help`
+lists it. With `@gotgenes/pi-permission-system`, the flag lets a headless
+parent handle forwarded requests. It approves both local and forwarded asks
+when the authorizer chain defers, including when a judge error causes a
+deferral. Explicit denials still stand.
+
+Put the flag before another option, not immediately before a prompt or `@file`:
+pi can consume the next argument as the flag's value.
+
 ## Launch one invocation
 
 Use `--print` for final text only, or `--mode json` for structured progress and
@@ -75,20 +86,23 @@ handoff is required; `/tmp` is suitable only for disposable runs.
 The following Bash example assumes `workspace`, `attempt_dir`, and `task_id`
 are set, and `HANDOFF.md` and `task.md` already exist. `task_id` is unique. Set
 `pi_model` and `pi_effort` only for requested overrides; unset values preserve
-pi's defaults.
+pi's defaults. Set `pi_auto_approve=1` only for an opted-in invocation.
 
 ```bash
 cd -- "$workspace" || exit 1
 mkdir -p -- "$attempt_dir/sessions"
-pi_args=(--mode json --session-dir "$attempt_dir/sessions"
-         --session-id "$task_id")
+pi_args=(--mode json)
+if [[ ${pi_auto_approve:-} == 1 ]]; then
+  pi_args+=(--auto-approve)
+fi
 if [[ -n ${pi_model:-} ]]; then
   pi_args+=(--model "$pi_model")
 fi
 if [[ -n ${pi_effort:-} ]]; then
   pi_args+=(--thinking "$pi_effort")
 fi
-if pi "${pi_args[@]}" "@$attempt_dir/HANDOFF.md" "@$attempt_dir/task.md" \
+if pi "${pi_args[@]}" --session-dir "$attempt_dir/sessions" --session-id "$task_id" \
+    "@$attempt_dir/HANDOFF.md" "@$attempt_dir/task.md" \
     > "$attempt_dir/events.jsonl" 2> "$attempt_dir/stderr.log"; then
   pi_exit=0
 else
@@ -142,11 +156,12 @@ Wait for the previous invocation and its workers to finish before continuing.
 Carry new user corrections, changed inputs, and remaining acceptance criteria
 in `follow-up.md`. Attach an updated handoff if its state changes, retaining the
 version used for each invocation. Use the recorded absolute session file, the
-same workspace, and fresh log names:
+same workspace, and fresh log names. Rebuild `pi_args` as above for the current
+task. The session file does not persist auto-approval; pass the flag again only
+if the opt-in still applies.
 
 ```bash
-pi --mode json --session "$session_file" \
-  --model "$pi_model" --thinking "$pi_effort" \
+pi "${pi_args[@]}" --session "$session_file" \
   "@$attempt_dir/follow-up.md" \
   > "$attempt_dir/follow-up.events.jsonl" \
   2> "$attempt_dir/follow-up.stderr.log"
